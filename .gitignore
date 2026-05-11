@@ -18,3 +18,6 @@ api/storage/framework/views/*
 .idea/
 .DS_Store
 Thumbs.db
+
+# Laravel runtime cache
+api/bootstrap/cache/
