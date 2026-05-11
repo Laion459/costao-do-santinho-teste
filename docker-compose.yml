@@ -1,0 +1,85 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: costao-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-rootsecret}
+      MYSQL_DATABASE: ${DB_DATABASE:-costao_santinho}
+      MYSQL_USER: ${DB_USERNAME:-costao}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-secret}
+    command:
+      - --default-authentication-plugin=mysql_native_password
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    ports:
+      - "${DB_FORWARD_PORT:-3306}:3306"
+    volumes:
+      - costao_db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-p${DB_ROOT_PASSWORD:-rootsecret}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks:
+      - costao-net
+
+  api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    container_name: costao-api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      APP_NAME: "Costao Santinho API"
+      # local: migrations + seed de demonstração no entrypoint; use production em deploy real
+      APP_ENV: ${APP_ENV:-local}
+      APP_DEBUG: ${APP_DEBUG:-true}
+      APP_URL: ${APP_URL:-http://localhost:8000}
+      APP_TIMEZONE: America/Sao_Paulo
+      LOG_CHANNEL: stack
+      LOG_LEVEL: debug
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: ${DB_DATABASE:-costao_santinho}
+      DB_USERNAME: ${DB_USERNAME:-costao}
+      DB_PASSWORD: ${DB_PASSWORD:-secret}
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+    ports:
+      - "${API_FORWARD_PORT:-8000}:8000"
+    networks:
+      - costao-net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000/api}
+        NEXT_PUBLIC_JWT_SECRET: ${NEXT_PUBLIC_JWT_SECRET:-dd5f3089-40c3-403d-af14-d0c228b05cb4}
+        NEXT_PUBLIC_JWT_EXPIRATION: ${NEXT_PUBLIC_JWT_EXPIRATION:-5m}
+        NEXT_PUBLIC_JWT_REFRESH_TOKEN_SECRET: ${NEXT_PUBLIC_JWT_REFRESH_TOKEN_SECRET:-7c4c1c50-3230-45bf-9eae-c9c2e401c767}
+    container_name: costao-frontend
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000/api}
+    ports:
+      - "${FRONTEND_FORWARD_PORT:-3000}:3000"
+    networks:
+      - costao-net
+
+networks:
+  costao-net:
+    driver: bridge
+
+volumes:
+  costao_db_data:
+    driver: local
