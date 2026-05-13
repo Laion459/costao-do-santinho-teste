@@ -29,7 +29,7 @@ RUN composer install --no-interaction --no-scripts --no-autoloader --prefer-dist
 COPY . .
 
 RUN mkdir -p storage/framework/{cache,sessions,views} storage/logs bootstrap/cache \
-    && composer install --no-interaction --no-dev --optimize-autoloader --prefer-dist \
+    && composer install --no-interaction --optimize-autoloader --prefer-dist \
     && chown -R www-data:www-data storage bootstrap/cache \
     && chmod -R 775 storage bootstrap/cache
 

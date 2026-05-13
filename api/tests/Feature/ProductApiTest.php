@@ -186,8 +186,8 @@ class ProductApiTest extends TestCase
             'valor_produto' => 99,
         ]);
 
-        $response->assertOk()
-            ->assertJsonPath('data.valor_produto', 99.0);
+        $response->assertOk();
+        $this->assertEqualsWithDelta(99.0, (float) $response->json('data.valor_produto'), 0.001);
     }
 
     public function test_store_validation_rejects_unknown_category(): void

@@ -36,7 +36,7 @@ return new class extends Migration
         $driver = Schema::getConnection()->getDriverName();
         if ($driver === 'mysql') {
             DB::statement(
-                'CREATE UNIQUE INDEX tb_produto_cat_nome_norm_unique ON tb_produto (id_categoria_produto, (LOWER(TRIM(nome_produto)))))'
+                'CREATE UNIQUE INDEX tb_produto_cat_nome_norm_unique ON tb_produto (id_categoria_produto, (LOWER(TRIM(nome_produto))))'
             );
         } elseif ($driver === 'sqlite') {
             DB::statement(
