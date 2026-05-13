@@ -28,9 +28,8 @@ RUN composer install --no-interaction --no-scripts --no-autoloader --prefer-dist
 # Copy app
 COPY . .
 
-# Finalize composer + permissions
-RUN composer install --no-interaction --no-dev --optimize-autoloader --prefer-dist \
-    && mkdir -p storage/framework/{cache,sessions,views} storage/logs bootstrap/cache \
+RUN mkdir -p storage/framework/{cache,sessions,views} storage/logs bootstrap/cache \
+    && composer install --no-interaction --no-dev --optimize-autoloader --prefer-dist \
     && chown -R www-data:www-data storage bootstrap/cache \
     && chmod -R 775 storage bootstrap/cache
 
