@@ -51,7 +51,7 @@ help: ## Mostra esta ajuda (default)
 	@awk 'BEGIN {FS = ":.*##"; current=""} \
 		/^## .*$$/ {current=substr($$0,4); printf "\n$(BOLD)%s$(RST)\n", current; next} \
 		/^[a-zA-Z0-9_.-]+:.*?##/ {printf "  $(CYAN)%-22s$(RST) %s\n", $$1, $$2}' $(MAKEFILE_LIST)
-	@printf "\n$(DIM)Dica: 'make up' sobe tudo; 'make logs' acompanha. 'make test' roda os testes da API.$(RST)\n\n"
+	@printf "\n$(DIM)Dica: $(CYAN)make install$(RST) faz setup completo; 'make up' sobe tudo; 'make logs' acompanha.$(RST)\n\n"
 
 ## Stack (Docker Compose)
 
@@ -59,6 +59,22 @@ help: ## Mostra esta ajuda (default)
 env: ## Cria .env a partir do .env.example (se não existir)
 	@test -f .env || cp .env.example .env
 	@echo ".env pronto."
+
+.PHONY: install
+install: ## Setup completo: .env, build, stack, migrations, seed, espera API+front, smoke (pronto para o browser)
+	@$(MAKE) --no-print-directory env
+	@$(MAKE) --no-print-directory build
+	@$(MAKE) --no-print-directory up
+	@$(MAKE) --no-print-directory wait-catalog
+	@printf "$(BOLD)Garantindo migrations e seed (idempotente)...$(RST)\n"
+	@$(MAKE) --no-print-directory migrate
+	@$(MAKE) --no-print-directory seed
+	@$(MAKE) --no-print-directory wait-front
+	@$(MAKE) --no-print-directory smoke
+	@printf "\n$(BOLD)Instalação concluída.$(RST)\n"
+	@printf "  Frontend:  $(CYAN)%s$(RST)  (login: admin@sneat.com / admin)\n" "$(FRONT_URL)"
+	@printf "  API:       $(CYAN)%s$(RST)\n" "$(API_URL)/api"
+	@printf "  OpenAPI:   $(CYAN)%s$(RST)\n\n" "$(DOCS_URL)"
 
 .PHONY: build
 build: env ## Faz build das imagens (api + frontend)
@@ -122,6 +138,26 @@ wait-api: ## Espera /api/health responder OK (timeout ~60s)
 		fi; sleep 2; \
 	done; \
 	echo "API não respondeu a tempo (veja: make logs-api)"; exit 1
+
+.PHONY: wait-catalog
+wait-catalog: ## Espera GET /api/categories (API + DB + migrations aplicadas)
+	@printf "Aguardando API e banco (GET /api/categories) ...\n"
+	@for i in $$(seq 1 45); do \
+		if curl -fsS "$(API_URL)/api/categories?per_page=1" > /dev/null 2>&1; then \
+			echo "Catálogo acessível."; exit 0; \
+		fi; sleep 2; \
+	done; \
+	echo "Timeout: verifique o MySQL e os logs (make logs-api)"; exit 1
+
+.PHONY: wait-front
+wait-front: ## Espera o frontend (FRONT_URL, padrão :3000) responder — timeout ~60s
+	@printf "Aguardando frontend em %s ...\n" "$(FRONT_URL)"
+	@for i in $$(seq 1 30); do \
+		if curl -fsSL -o /dev/null "$(FRONT_URL)" 2>/dev/null; then \
+			echo "Frontend up."; exit 0; \
+		fi; sleep 2; \
+	done; \
+	echo "Frontend não respondeu a tempo (veja: make logs-front)"; exit 1
 
 ## API (Laravel)
 
