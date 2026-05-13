@@ -81,6 +81,115 @@ class ProductApiTest extends TestCase
         ]);
     }
 
+    public function test_store_rejects_duplicate_product_in_same_category_case_insensitive(): void
+    {
+        $category = Category::query()->create(['nome_categoria' => 'Hortifruti']);
+
+        $this->postJson('/api/products', [
+            'id_categoria_produto' => $category->id_categoria_planejamento,
+            'nome_produto' => 'Banana',
+            'valor_produto' => 1,
+        ])->assertCreated();
+
+        $response = $this->postJson('/api/products', [
+            'id_categoria_produto' => $category->id_categoria_planejamento,
+            'nome_produto' => '  BANANA  ',
+            'valor_produto' => 2,
+        ]);
+
+        $response->assertUnprocessable()
+            ->assertJsonValidationErrors(['nome_produto']);
+    }
+
+    public function test_store_allows_same_product_name_in_different_categories(): void
+    {
+        $a = Category::query()->create(['nome_categoria' => 'A']);
+        $b = Category::query()->create(['nome_categoria' => 'B']);
+
+        $this->postJson('/api/products', [
+            'id_categoria_produto' => $a->id_categoria_planejamento,
+            'nome_produto' => 'Água',
+            'valor_produto' => 1,
+        ])->assertCreated();
+
+        $response = $this->postJson('/api/products', [
+            'id_categoria_produto' => $b->id_categoria_planejamento,
+            'nome_produto' => 'água',
+            'valor_produto' => 2,
+        ]);
+
+        $response->assertCreated();
+    }
+
+    public function test_update_rejects_product_when_target_category_has_same_normalized_name(): void
+    {
+        $catA = Category::query()->create(['nome_categoria' => 'A']);
+        $catB = Category::query()->create(['nome_categoria' => 'B']);
+
+        Product::query()->create([
+            'id_categoria_produto' => $catB->id_categoria_planejamento,
+            'nome_produto' => 'Banana',
+            'valor_produto' => 1,
+        ]);
+
+        $product = Product::query()->create([
+            'id_categoria_produto' => $catA->id_categoria_planejamento,
+            'nome_produto' => 'Maçã',
+            'valor_produto' => 2,
+        ]);
+
+        $response = $this->putJson('/api/products/'.$product->id_produto, [
+            'id_categoria_produto' => $catB->id_categoria_planejamento,
+            'nome_produto' => 'banana',
+            'valor_produto' => 3,
+        ]);
+
+        $response->assertUnprocessable()
+            ->assertJsonValidationErrors(['nome_produto']);
+    }
+
+    public function test_update_rejects_moving_product_to_category_that_already_has_same_name(): void
+    {
+        $catA = Category::query()->create(['nome_categoria' => 'A']);
+        $catB = Category::query()->create(['nome_categoria' => 'B']);
+
+        Product::query()->create([
+            'id_categoria_produto' => $catB->id_categoria_planejamento,
+            'nome_produto' => 'Banana',
+            'valor_produto' => 1,
+        ]);
+
+        $product = Product::query()->create([
+            'id_categoria_produto' => $catA->id_categoria_planejamento,
+            'nome_produto' => 'Banana',
+            'valor_produto' => 2,
+        ]);
+
+        $response = $this->putJson('/api/products/'.$product->id_produto, [
+            'id_categoria_produto' => $catB->id_categoria_planejamento,
+        ]);
+
+        $response->assertUnprocessable()
+            ->assertJsonValidationErrors(['nome_produto']);
+    }
+
+    public function test_update_allows_changing_only_price_without_triggering_name_collision(): void
+    {
+        $category = Category::query()->create(['nome_categoria' => 'Cat']);
+        $product = Product::query()->create([
+            'id_categoria_produto' => $category->id_categoria_planejamento,
+            'nome_produto' => 'Item',
+            'valor_produto' => 1,
+        ]);
+
+        $response = $this->putJson('/api/products/'.$product->id_produto, [
+            'valor_produto' => 99,
+        ]);
+
+        $response->assertOk()
+            ->assertJsonPath('data.valor_produto', 99.0);
+    }
+
     public function test_store_validation_rejects_unknown_category(): void
     {
         $response = $this->postJson('/api/products', [

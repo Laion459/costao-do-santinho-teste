@@ -88,6 +88,41 @@ class CategoryApiTest extends TestCase
         ]);
     }
 
+    public function test_store_rejects_duplicate_category_case_insensitive(): void
+    {
+        $this->postJson('/api/categories', ['nome_categoria' => 'Frutas'])->assertCreated();
+
+        $response = $this->postJson('/api/categories', ['nome_categoria' => '  FRUTAS  ']);
+
+        $response->assertUnprocessable()
+            ->assertJsonValidationErrors(['nome_categoria']);
+    }
+
+    public function test_update_allows_same_category_name_when_normalized_equals_current(): void
+    {
+        $category = Category::query()->create(['nome_categoria' => 'Doces']);
+
+        $response = $this->putJson('/api/categories/'.$category->id_categoria_planejamento, [
+            'nome_categoria' => '  DOCES  ',
+        ]);
+
+        $response->assertOk()
+            ->assertJsonPath('data.nome_categoria', 'DOCES');
+    }
+
+    public function test_update_rejects_category_name_used_by_another_category(): void
+    {
+        Category::query()->create(['nome_categoria' => 'Bebidas']);
+        $other = Category::query()->create(['nome_categoria' => 'Snacks']);
+
+        $response = $this->putJson('/api/categories/'.$other->id_categoria_planejamento, [
+            'nome_categoria' => 'bebidas',
+        ]);
+
+        $response->assertUnprocessable()
+            ->assertJsonValidationErrors(['nome_categoria']);
+    }
+
     public function test_store_validation_requires_nome_categoria(): void
     {
         $response = $this->postJson('/api/categories', []);

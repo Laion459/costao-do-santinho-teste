@@ -32,6 +32,17 @@ return new class extends Migration
         if (DB::getDriverName() === 'mysql') {
             DB::statement('ALTER TABLE tb_produto MODIFY valor_produto FLOAT(10,2) NOT NULL');
         }
+
+        $driver = Schema::getConnection()->getDriverName();
+        if ($driver === 'mysql') {
+            DB::statement(
+                'CREATE UNIQUE INDEX tb_produto_cat_nome_norm_unique ON tb_produto (id_categoria_produto, (LOWER(TRIM(nome_produto)))))'
+            );
+        } elseif ($driver === 'sqlite') {
+            DB::statement(
+                'CREATE UNIQUE INDEX tb_produto_cat_nome_norm_unique ON tb_produto (id_categoria_produto, lower(trim(nome_produto)))'
+            );
+        }
     }
 
     public function down(): void
