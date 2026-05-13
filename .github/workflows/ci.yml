@@ -44,13 +44,14 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-composer-
 
-      - name: Install dependencies
-        run: composer install --no-interaction --prefer-dist --no-progress
-
+      # Antes de composer install: scripts post-autoload-dump (artisan) exigem bootstrap/cache
       - name: Prepare storage
         run: |
           mkdir -p storage/framework/{cache,sessions,views} storage/logs bootstrap/cache
           chmod -R 777 storage bootstrap/cache
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
 
       - name: Run tests
         run: php artisan test --testsuite=Feature
@@ -73,6 +74,11 @@ jobs:
         with:
           php-version: '8.3'
           tools: composer:v2
+
+      - name: Prepare storage
+        run: |
+          mkdir -p storage/framework/{cache,sessions,views} storage/logs bootstrap/cache
+          chmod -R 777 storage bootstrap/cache
 
       - name: Install dependencies
         run: composer install --no-interaction --prefer-dist --no-progress
