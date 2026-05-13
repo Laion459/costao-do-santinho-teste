@@ -24,7 +24,35 @@ Cadastro de **categorias** e **produtos** com REST API em Laravel 11, frontend N
 
 ## Como rodar
 
-Via `make` (atalho recomendado):
+### Instalação automática (recomendado na primeira vez)
+
+Com **Docker** instalado e em execução, na raiz do repositório:
+
+```bash
+make install
+```
+
+Isto faz, em sequência:
+
+1. **`make env`** — copia `.env.example` → `.env` se ainda não existir  
+2. **`make build`** — constrói as imagens da API (Laravel) e do frontend (Next.js)  
+3. **`make up`** — sobe `db`, `api` e `frontend`; espera `/api/health`  
+4. **`make wait-catalog`** — espera `GET /api/categories` (confirma que o MySQL está acessível e as migrations já correram, evitando corrida com o entrypoint)  
+5. **`make migrate`** e **`make seed`** — garante migrations pendentes e dados de demonstração (o entrypoint também migra e semeia em `APP_ENV=local`; estes passos são **idempotentes**)  
+6. **`make wait-front`** — espera o Next responder em http://localhost:3000  
+7. **`make smoke`** — valida `/api/health` e `/api/categories`
+
+Depois abra no browser:
+
+- **Frontend:** http://localhost:3000 (Categorias / Produtos; login do template: `admin@sneat.com` / `admin`)  
+- **API:** http://localhost:8000/api  
+- **Documentação OpenAPI:** http://localhost:8000/docs/api  
+
+Para parar os containers: `make down`. Para recomeçar do zero (apaga volume do MySQL): `make down-v` e volte a rodar `make install`.
+
+### Comandos úteis após instalar
+
+Via `make` (atalhos):
 
 ```bash
 make up        # cria .env (se faltar), sobe a stack e espera o /api/health
@@ -144,7 +172,7 @@ curl "http://localhost:8000/api/categories?per_page=0"
 
 ```
 costao-santinho/
-├── Makefile                       # atalhos: up, down, test, logs, docs, smoke, ...
+├── Makefile                       # atalhos: install, up, down, test, logs, docs, smoke, ...
 ├── docker-compose.yml
 ├── .env.example
 ├── .github/workflows/ci.yml       # GH Actions: api-tests, api-lint, frontend-build
@@ -200,5 +228,5 @@ Workflow GitHub Actions em `.github/workflows/ci.yml`:
 - **CORS** — liberado no dev (`config/cors.php`); apertar em produção.
 - **StarterKit** — layout MUI, menu vertical/horizontal, ACL e login mock JWT (`admin@sneat.com` / `admin`); integração Costão via `axios.create` separado (sem passar pelo mock da API Laravel).
 - **Standalone Next** — `output: 'standalone'` na imagem Docker do front.
-- **Paginação opt-out** — listagens paginam por padrão (`per_page=15`); `per_page=0` devolve a coleção completa sem `meta`/`links` (cenário: selects/autocompletes pequenos).
+- **Unicidade de nomes** — categorias: nome único com comparação `trim` + case-insensitive; produtos: mesmo nome não se repete **na mesma categoria** (pode repetir em categorias diferentes). Garantido na validação (Form Requests) e por índice único no MySQL/SQLite (`lower(trim(...))`).
 - **OpenAPI via Scramble** — exposto em `/docs/api` (UI) e `/docs/api.json` (spec). Em `APP_ENV=local` o acesso é aberto; em outros ambientes herda o middleware `RestrictedDocsAccess` do pacote.
