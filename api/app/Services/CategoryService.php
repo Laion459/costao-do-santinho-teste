@@ -29,7 +29,7 @@ class CategoryService
 
     public function find(int $id): Category
     {
-        return $this->repo->find($id) ?? throw (new ModelNotFoundException())->setModel(Category::class, [$id]);
+        return $this->repo->find($id) ?? throw (new ModelNotFoundException)->setModel(Category::class, [$id]);
     }
 
     public function create(array $data): Category

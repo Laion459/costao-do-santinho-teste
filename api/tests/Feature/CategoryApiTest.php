@@ -39,7 +39,7 @@ class CategoryApiTest extends TestCase
     public function test_index_paginates_results(): void
     {
         for ($i = 1; $i <= 30; $i++) {
-            Category::query()->create(['nome_categoria' => 'Cat-' . str_pad((string) $i, 2, '0', STR_PAD_LEFT)]);
+            Category::query()->create(['nome_categoria' => 'Cat-'.str_pad((string) $i, 2, '0', STR_PAD_LEFT)]);
         }
 
         $response = $this->getJson('/api/categories?per_page=10&page=2');
@@ -54,7 +54,7 @@ class CategoryApiTest extends TestCase
     public function test_index_returns_all_records_when_per_page_is_zero(): void
     {
         for ($i = 1; $i <= 25; $i++) {
-            Category::query()->create(['nome_categoria' => 'Cat-' . $i]);
+            Category::query()->create(['nome_categoria' => 'Cat-'.$i]);
         }
 
         $response = $this->getJson('/api/categories?per_page=0');

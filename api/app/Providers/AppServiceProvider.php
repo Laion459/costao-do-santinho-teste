@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Repositories\CategoryRepository;
+use App\Repositories\ProductRepository;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\ServiceProvider;
 
@@ -16,8 +18,8 @@ class AppServiceProvider extends ServiceProvider
     {
         // Laravel auto-resolves concrete classes; these bindings are explicit
         // for documentation and future-proofing (e.g. swapping for an interface).
-        $this->app->bind(\App\Repositories\CategoryRepository::class);
-        $this->app->bind(\App\Repositories\ProductRepository::class);
+        $this->app->bind(CategoryRepository::class);
+        $this->app->bind(ProductRepository::class);
     }
 
     /**

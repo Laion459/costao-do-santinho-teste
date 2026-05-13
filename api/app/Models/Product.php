@@ -13,7 +13,9 @@ class Product extends Model
     use HasFactory;
 
     protected $table = 'tb_produto';
+
     protected $primaryKey = 'id_produto';
+
     public $timestamps = false;
 
     protected $fillable = [

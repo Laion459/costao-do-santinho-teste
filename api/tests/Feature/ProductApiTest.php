@@ -45,7 +45,7 @@ class ProductApiTest extends TestCase
         for ($i = 1; $i <= 25; $i++) {
             Product::query()->create([
                 'id_categoria_produto' => $category->id_categoria_planejamento,
-                'nome_produto' => 'Prod-' . str_pad((string) $i, 2, '0', STR_PAD_LEFT),
+                'nome_produto' => 'Prod-'.str_pad((string) $i, 2, '0', STR_PAD_LEFT),
                 'valor_produto' => $i,
             ]);
         }

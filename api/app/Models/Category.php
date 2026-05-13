@@ -13,7 +13,9 @@ class Category extends Model
     use HasFactory;
 
     protected $table = 'tb_categoria_produto';
+
     protected $primaryKey = 'id_categoria_planejamento';
+
     public $timestamps = false;
 
     protected $fillable = [

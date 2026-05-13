@@ -17,7 +17,9 @@ use Illuminate\Foundation\Http\FormRequest;
 class ListQueryRequest extends FormRequest
 {
     public const DEFAULT_PER_PAGE = 15;
+
     public const MAX_PER_PAGE = 100;
+
     public const ALL_RECORDS = 0;
 
     public function authorize(): bool
@@ -32,7 +34,7 @@ class ListQueryRequest extends FormRequest
     {
         return [
             'search' => ['sometimes', 'string', 'max:150'],
-            'per_page' => ['sometimes', 'integer', 'min:0', 'max:' . self::MAX_PER_PAGE],
+            'per_page' => ['sometimes', 'integer', 'min:0', 'max:'.self::MAX_PER_PAGE],
             'page' => ['sometimes', 'integer', 'min:1'],
         ];
     }

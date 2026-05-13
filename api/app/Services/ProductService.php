@@ -26,7 +26,7 @@ class ProductService
 
     public function find(int $id): Product
     {
-        return $this->repo->find($id) ?? throw (new ModelNotFoundException())->setModel(Product::class, [$id]);
+        return $this->repo->find($id) ?? throw (new ModelNotFoundException)->setModel(Product::class, [$id]);
     }
 
     public function create(array $data): Product

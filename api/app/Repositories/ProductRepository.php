@@ -52,7 +52,7 @@ class ProductRepository
         $query = $this->model->with('category');
 
         if ($search !== '') {
-            $like = '%' . strtolower($search) . '%';
+            $like = '%'.strtolower($search).'%';
             $query->where(function (Builder $q) use ($like): void {
                 $q->whereRaw('LOWER(nome_produto) LIKE ?', [$like])
                     ->orWhereHas('category', fn (Builder $q2) => $q2->whereRaw('LOWER(nome_categoria) LIKE ?', [$like]));

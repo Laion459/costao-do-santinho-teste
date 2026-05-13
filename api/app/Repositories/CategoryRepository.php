@@ -50,7 +50,7 @@ class CategoryRepository
         $query = $this->model->newQuery();
 
         if ($search !== '') {
-            $like = '%' . strtolower($search) . '%';
+            $like = '%'.strtolower($search).'%';
             $query->whereRaw('LOWER(nome_categoria) LIKE ?', [$like]);
         }
 
