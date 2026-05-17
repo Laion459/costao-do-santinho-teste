@@ -35,7 +35,6 @@ services:
         condition: service_healthy
     environment:
       APP_NAME: "Costao Santinho API"
-      # local: migrations + seed de demonstração no entrypoint; use production em deploy real
       APP_ENV: ${APP_ENV:-local}
       APP_DEBUG: ${APP_DEBUG:-true}
       APP_URL: ${APP_URL:-http://localhost:8000}

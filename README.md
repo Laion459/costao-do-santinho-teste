@@ -40,7 +40,7 @@ Isto faz, em sequência:
 4. **`make wait-catalog`** — espera `GET /api/categories` (confirma que o MySQL está acessível e as migrations já correram, evitando corrida com o entrypoint)  
 5. **`make migrate`** e **`make seed`** — garante migrations pendentes e dados de demonstração (o entrypoint também migra e semeia em `APP_ENV=local`; estes passos são **idempotentes**)  
 6. **`make wait-front`** — espera o Next responder em http://localhost:3000  
-7. **`make smoke`** — valida `/api/health` e `/api/categories`
+7. **`make smoke`** — valida `/api/health`
 
 Depois abra no browser:
 
@@ -216,6 +216,16 @@ Workflow GitHub Actions em `.github/workflows/ci.yml`:
 - **api-tests** — PHP 8.3, `composer install`, `php artisan test` em SQLite in-memory.
 - **api-lint** — Laravel Pint em modo `--test` (não altera arquivos).
 - **frontend-build** — Node 20, `npm ci`, `npm run lint` (não bloqueante), `npm run build`.
+
+## Autenticação e escopo de segurança
+
+O enunciado do teste **não exige** autenticação na API de catálogo. Os endpoints `GET/POST/PUT/DELETE` em `/api/categories` e `/api/products` são **públicos** de propósito, com validação de dados via Form Requests.
+
+O **login** (`admin@sneat.com` / `admin`) vem do **StarterKit Sneat** (requisito do teste): é um fluxo **mock** no frontend (`src/@fake-db/auth/jwt.ts`), usado apenas para layout, menu e ACL, **não** protege a API Laravel. As telas de Categorias/Produtos consomem a API real via `src/lib/costao-api.ts` (cliente Axios separado, sem enviar o JWT do template).
+
+As variáveis `NEXT_PUBLIC_JWT_*` no Docker/build seguem o padrão do template: no Next.js, tudo com prefixo `NEXT_PUBLIC_` é embutido no JavaScript do navegador. Por isso o *secret* de assinatura do JWT demo **não é segredo de verdade**, qualquer pessoa pode inspecionar o bundle. Isso é aceitável para **demonstração local** do StarterKit; em produção, o segredo deveria ficar **somente no servidor** (ex.: API Routes do Next ou autenticação real na API, como Laravel Sanctum).
+
+**Resumo:** escopo do case = CRUD + Docker + StarterKit; auth JWT = demo de UI, não barreira da API.
 
 ## Decisões
 
